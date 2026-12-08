@@ -4,6 +4,12 @@ One thread per connected client (see docs/concurrency_design.md). The main
 thread only accepts connections; each worker thread blocks on recv() for its
 own client and mutates/broadcasts GameState under a single state_lock.
 
+Stateful reconnection: if a player's connection drops mid-match, the match
+stays in memory, that player's seat is marked TEMPORARILY_DISCONNECTED and
+held for GRACE_PERIOD_SECONDS. The next client to connect while a seat is
+held is re-attached to it, and both players receive a STATE_RESUME. If the
+grace period runs out, the absent player forfeits.
+
 Usage:
     python3 server.py -p 8080
 """
@@ -19,15 +25,22 @@ PHASE_WAITING = "WAITING_FOR_PLAYERS"
 PHASE_CHOOSING = "CHOOSING"
 PHASE_GAME_OVER = "GAME_OVER"
 
+TEMPORARILY_DISCONNECTED = "TEMPORARILY_DISCONNECTED"
+
 ROUNDS_BEFORE_SUDDEN_DEATH = 5
+GRACE_PERIOD_SECONDS = 60
 
 
 class GameState:
-    """All state shared between the two worker threads, guarded by `lock`."""
+    """All state shared between the worker threads, guarded by `lock`."""
 
     def __init__(self):
-        self.lock = threading.Lock()
-        self.players = {}  # {player_id: socket}
+        # Re-entrant lock: handle_disconnect() can be reached from code that
+        # already holds the lock (a failed send inside process_message()).
+        # A plain Lock would deadlock the server there.
+        self.lock = threading.RLock()
+        self.players = {}  # {player_id: socket} for connected players
+        self.disconnected = {}  # {player_id: grace Timer} for TEMPORARILY_DISCONNECTED seats
         self.phase = PHASE_WAITING
         self.round = 0
         self.kick_id = 0
@@ -58,21 +71,43 @@ def parse_args():
     return args
 
 
-def broadcast(state, msg_type, **fields):
-    for sock in state.players.values():
+def send_quietly(sock, msg_type, **fields):
+    """Send to a player, ignoring a dead socket. That player's own worker
+    thread hits the same error on recv() and runs handle_disconnect() for the
+    right player, so a send to a dead opponent never takes down the sender."""
+    try:
         protocol.send_message(sock, msg_type, **fields)
+    except OSError:
+        pass
+
+
+def broadcast(state, msg_type, **fields):
+    for sock in list(state.players.values()):
+        send_quietly(sock, msg_type, **fields)
+
+
+def send_kick_start(state, player_id):
+    role = "SHOOTER" if player_id == state.shooter else "KEEPER"
+    send_quietly(
+        state.players[player_id], protocol.KICK_START,
+        kick_id=state.kick_id, round=state.round, role=role,
+    )
 
 
 def broadcast_kick_start(state):
-    for player_id, sock in state.players.items():
-        role = "SHOOTER" if player_id == state.shooter else "KEEPER"
-        protocol.send_message(
-            sock, protocol.KICK_START,
-            kick_id=state.kick_id, round=state.round, role=role,
-        )
+    for player_id in list(state.players):
+        send_kick_start(state, player_id)
+
+
+def release_held_seats(state):
+    """Cancel every grace-period timer (a match is starting or has ended)."""
+    for timer in state.disconnected.values():
+        timer.cancel()
+    state.disconnected.clear()
 
 
 def start_match(state):
+    release_held_seats(state)
     state.phase = PHASE_CHOOSING
     state.round = 1
     state.kick_id = 1
@@ -85,10 +120,56 @@ def start_match(state):
     broadcast_kick_start(state)
 
 
+def describe_state(state):
+    return (f"round {state.round}, kick {state.kick_id}, shooter P{state.shooter}, "
+            f"scores P1 {state.scores[1]} - P2 {state.scores[2]}, "
+            f"{len(state.history)} completed round(s) in history")
+
+
+def enable_keepalive(conn):
+    """Notice silently dead connections (network drop, or a lost RST under
+    packet loss) in about 11s instead of hours: probe after 5s idle, every
+    2s, and give up after 3 unanswered probes."""
+    conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+    if hasattr(socket, "TCP_KEEPIDLE"):  # Linux
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 5)
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 2)
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 3)
+
+
+def reattach_player(player_id, conn, addr, state):
+    """Give a returning player their held seat back and resume the match.
+    Caller holds state.lock."""
+    state.disconnected.pop(player_id).cancel()
+    state.players[player_id] = conn
+    print(f"[SERVER] Player {player_id} reconnected from {addr[0]}:{addr[1]}. "
+          f"Re-attached new socket to the active session.")
+    print(f"[SERVER] Sending STATE_RESUME to both players: {describe_state(state)}")
+
+    for pid, sock in list(state.players.items()):
+        send_quietly(
+            sock, protocol.STATE_RESUME,
+            player_id=pid, reconnected_player=player_id,
+            round=state.round, kick_id=state.kick_id,
+            shooter=state.shooter, keeper=state.keeper,
+            scores=dict(state.scores), history=list(state.history),
+        )
+    # Only the returning player needs this kick's prompt again. The opponent's
+    # prompt (or already locked-in choice) for this kick is still valid.
+    send_kick_start(state, player_id)
+
+
 def on_connect(conn, addr, state):
     """Register a new connection under the lock. Returns the assigned
     player_id, or None if the connection was rejected (game already full)."""
     with state.lock:
+        # A match is in progress and a seat is being held: this is the
+        # returning player, so give them their old seat back.
+        if state.phase == PHASE_CHOOSING and state.disconnected:
+            player_id = min(state.disconnected)
+            reattach_player(player_id, conn, addr, state)
+            return player_id
+
         if len(state.players) >= 2:
             full = True
             player_id = None
@@ -96,7 +177,7 @@ def on_connect(conn, addr, state):
             full = False
             player_id = 1 if 1 not in state.players else 2
             state.players[player_id] = conn
-            protocol.send_message(conn, protocol.WELCOME, player_id=player_id)
+            send_quietly(conn, protocol.WELCOME, player_id=player_id)
             if len(state.players) == 2:
                 start_match(state)
 
@@ -232,30 +313,66 @@ def process_message(player_id, msg, state):
         )
 
 
-def handle_disconnect(player_id, state):
+def handle_disconnect(player_id, conn, state, reason):
     with state.lock:
-        sock = state.players.pop(player_id, None)
-        if sock is not None:
-            try:
-                sock.close()
-            except OSError:
-                pass
+        # Only act if this socket still owns the seat (it may already have
+        # been handled, and must never evict a newer, re-attached socket).
+        if state.players.get(player_id) is not conn:
+            return
+        del state.players[player_id]
+        try:
+            conn.close()
+        except OSError:
+            pass
 
-        print(f"[SERVER] Player {player_id} disconnected.")
+        print(f"[SERVER] Player {player_id} disconnected: {reason}")
+
         if state.phase == PHASE_CHOOSING:
-            state.phase = PHASE_GAME_OVER
+            # Keep the match. Hold this seat for the grace period instead of
+            # ending the game. Their choice for the current kick is cleared so
+            # they choose again when they return; the opponent's is kept.
+            state.pending[player_id] = None
+            timer = threading.Timer(GRACE_PERIOD_SECONDS, expire_held_seat, args=(player_id, state))
+            timer.daemon = True
+            state.disconnected[player_id] = timer
+            timer.start()
+            print(f"[SERVER] Player {player_id} marked {TEMPORARILY_DISCONNECTED}. "
+                  f"Game state preserved in memory for {GRACE_PERIOD_SECONDS}s: "
+                  f"{describe_state(state)}")
+
             other_id = 2 if player_id == 1 else 1
             other_sock = state.players.get(other_id)
             if other_sock is not None:
-                try:
-                    protocol.send_message(
-                        other_sock, protocol.GAME_OVER,
-                        winner=other_id, reason="FORFEIT", scores=dict(state.scores),
-                    )
-                except OSError:
-                    pass
+                send_quietly(
+                    other_sock, protocol.OPPONENT_DISCONNECTED,
+                    player_id=player_id, grace_seconds=GRACE_PERIOD_SECONDS,
+                )
+                print(f"[SERVER] Notified Player {other_id} (OPPONENT_DISCONNECTED).")
         # If phase was WAITING_FOR_PLAYERS, the slot is simply freed.
         # If phase was already GAME_OVER, there is nothing left to do.
+
+
+def expire_held_seat(player_id, state):
+    """Runs when a grace period ends without the player returning."""
+    with state.lock:
+        # threading.Timer runs this function on its own thread, so this checks
+        # that we are still the live timer for this seat (not one that was
+        # cancelled by a reconnect or a new match).
+        if state.disconnected.get(player_id) is not threading.current_thread():
+            return
+        del state.disconnected[player_id]
+        if state.phase != PHASE_CHOOSING:
+            return
+
+        state.phase = PHASE_GAME_OVER
+        release_held_seats(state)
+        winner = 2 if player_id == 1 else 1
+        print(f"[SERVER] Player {player_id} did not reconnect within "
+              f"{GRACE_PERIOD_SECONDS}s. Player {winner} wins by forfeit.")
+        broadcast(
+            state, protocol.GAME_OVER,
+            winner=winner, reason="FORFEIT", scores=dict(state.scores),
+        )
 
 
 def handle_client(conn, player_id, state):
@@ -264,10 +381,11 @@ def handle_client(conn, player_id, state):
         try:
             messages = reader.read_messages()
         except protocol.ConnectionClosed:
-            handle_disconnect(player_id, state)
+            handle_disconnect(player_id, conn, state, "connection closed by peer (FIN, recv() returned 0 bytes)")
             return
-        except OSError:
-            handle_disconnect(player_id, state)
+        except OSError as exc:
+            # ConnectionResetError (RST), BrokenPipeError, TimeoutError (keepalive gave up), ...
+            handle_disconnect(player_id, conn, state, f"caught {type(exc).__name__}: {exc}")
             return
         except protocol.ProtocolError as exc:
             with state.lock:
@@ -276,8 +394,8 @@ def handle_client(conn, player_id, state):
                         conn, protocol.ERROR,
                         code=protocol.MALFORMED_MESSAGE, message=str(exc),
                     )
-                except OSError:
-                    handle_disconnect(player_id, state)
+                except OSError as send_exc:
+                    handle_disconnect(player_id, conn, state, f"caught {type(send_exc).__name__}: {send_exc}")
                     return
             continue
 
@@ -285,8 +403,8 @@ def handle_client(conn, player_id, state):
             with state.lock:
                 try:
                     process_message(player_id, msg, state)
-                except OSError:
-                    handle_disconnect(player_id, state)
+                except OSError as exc:
+                    handle_disconnect(player_id, conn, state, f"caught {type(exc).__name__}: {exc}")
                     return
 
 
@@ -303,6 +421,7 @@ def main():
     try:
         while True:
             conn, addr = server_sock.accept()
+            enable_keepalive(conn)
             player_id = on_connect(conn, addr, state)
             if player_id is None:
                 print(f"[SERVER] Rejected connection from {addr}: game full")

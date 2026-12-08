@@ -4,12 +4,16 @@ A background thread owns the socket's recv() loop so the main thread is
 free to block on input() for the player's choice without missing messages
 from the server.
 
+Ctrl+C drops the connection abruptly (TCP RST, no QUIT) so the server holds
+your seat; run client.py again to rejoin. Ctrl+D quits and forfeits.
+
 Usage:
     python3 client.py -i server.lowther.edu -p 8080
 """
 
 import argparse
 import socket
+import struct
 import sys
 import threading
 
@@ -148,6 +152,17 @@ def handle_server_message(msg, state, turn_event):
             state.phase = "GAME_OVER"
         print_game_over(msg, state)
 
+    elif msg_type == protocol.OPPONENT_DISCONNECTED:
+        print(f"\n[CLIENT] Opponent (Player {msg['player_id']}) disconnected. "
+              f"Server is holding the match for {msg['grace_seconds']}s while they reconnect...")
+
+    elif msg_type == protocol.STATE_RESUME:
+        with state.lock:
+            state.player_id = msg["player_id"]
+            state.round = msg["round"]
+            state.kick_id = msg["kick_id"]
+        print_state_resume(msg, state)
+
     elif msg_type == protocol.ERROR:
         print(f"[CLIENT] ERROR ({msg.get('code')}): {msg.get('message')}")
         if state.phase != "GAME_OVER":
@@ -182,13 +197,28 @@ def print_kick_result(msg, state):
 def print_score_update(msg):
     suffix = "(SUDDEN DEATH) " if msg["sudden_death"] else ""
     print(f"\n=== Round {msg['round']} complete {suffix}===")
+    print_history(msg["history"])
+    print_scores(msg["scores"], None)
+
+
+def print_history(history):
     print(" Round |   P1   |   P2")
     print("-------+--------+-------")
-    for entry in msg["history"]:
+    for entry in history:
         p1_mark = "GOAL" if entry["1"] else "miss"
         p2_mark = "GOAL" if entry["2"] else "miss"
         print(f"  {entry['round']:>3}  |  {p1_mark:<4}  |  {p2_mark:<4}")
-    print_scores(msg["scores"], None)
+
+
+def print_state_resume(msg, state):
+    you = state.player_id
+    who = "You" if msg["reconnected_player"] == you else f"Player {msg['reconnected_player']}"
+    print(f"\n[CLIENT] STATE_RESUME received: {who} reconnected. Resuming match.")
+    print(f"Round {msg['round']}, Kick {msg['kick_id']}: "
+          f"Player {msg['shooter']} shooting, Player {msg['keeper']} in goal.")
+    if msg["history"]:
+        print_history(msg["history"])
+    print_scores(msg["scores"], you)
 
 
 def print_scores(scores, you):
@@ -243,7 +273,15 @@ def main():
             except OSError:
                 print("[CLIENT] Failed to send choice; connection may be lost.")
                 break
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt:
+        # Abrupt drop: no QUIT, and SO_LINGER=0 makes close() send a TCP RST,
+        # which the server sees as ConnectionResetError and holds our seat.
+        print("\n[CLIENT] Connection dropped (Ctrl+C). Run client.py again to rejoin the match.")
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+        except OSError:
+            pass
+    except EOFError:
         print("\n[CLIENT] Quitting.")
         try:
             protocol.send_message(sock, protocol.QUIT)

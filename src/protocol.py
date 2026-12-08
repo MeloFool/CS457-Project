@@ -22,6 +22,10 @@ SCORE_UPDATE = "SCORE_UPDATE"
 GAME_OVER = "GAME_OVER"
 ERROR = "ERROR"
 
+# Server -> client (Sprint 5: stateful reconnection)
+OPPONENT_DISCONNECTED = "OPPONENT_DISCONNECTED"
+STATE_RESUME = "STATE_RESUME"
+
 DIRECTIONS = ("LEFT", "CENTER", "RIGHT")
 
 # ERROR codes (docs/concurrency_design.md section 4)
