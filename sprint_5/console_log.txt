@@ -1,0 +1,699 @@
+Server Log:
+
+"LL-Server:~/CS457-Project/src# python3 server.py -p 8080
+[SERVER] Listening on 0.0.0.0:8080
+[SERVER] Player 1 connected from ('192.168.10.2', 42772)
+[SERVER] Both players connected, match starting.
+[SERVER] Player 2 connected from ('192.168.11.2', 56668)
+[SERVER] Kick 1: P1 shot CENTER, P2 dove RIGHT -> GOAL
+[SERVER] Kick 2: P2 shot LEFT, P1 dove LEFT -> SAVE
+[SERVER] Kick 3: P1 shot CENTER, P2 dove LEFT -> GOAL
+[SERVER] Kick 4: P2 shot LEFT, P1 dove LEFT -> SAVE
+[SERVER] Kick 5: P1 shot RIGHT, P2 dove RIGHT -> SAVE
+[SERVER] Kick 6: P2 shot CENTER, P1 dove LEFT -> GOAL
+[SERVER] Kick 7: P1 shot CENTER, P2 dove RIGHT -> GOAL
+[SERVER] Kick 8: P2 shot RIGHT, P1 dove RIGHT -> SAVE
+[SERVER] Kick 9: P1 shot CENTER, P2 dove LEFT -> GOAL
+[SERVER] Kick 10: P2 shot LEFT, P1 dove RIGHT -> GOAL
+[SERVER] Game over: P1 wins {1: 4, 2: 2}
+[SERVER] Player 2 disconnected: connection closed by peer (FIN, recv() returned 0 bytes)
+[SERVER] Player 1 disconnected: connection closed by peer (FIN, recv() returned 0 bytes)
+[SERVER] Player 1 connected from ('192.168.10.2', 43304)
+[SERVER] Both players connected, match starting.
+[SERVER] Player 2 connected from ('192.168.11.2', 33704)
+[SERVER] Kick 1: P1 shot RIGHT, P2 dove LEFT -> GOAL
+[SERVER] Kick 2: P2 shot CENTER, P1 dove CENTER -> SAVE
+[SERVER] Kick 3: P1 shot CENTER, P2 dove LEFT -> GOAL
+[SERVER] Kick 4: P2 shot CENTER, P1 dove RIGHT -> GOAL
+[SERVER] Kick 5: P1 shot RIGHT, P2 dove CENTER -> GOAL
+[SERVER] Kick 6: P2 shot LEFT, P1 dove RIGHT -> GOAL
+[SERVER] Player 1 disconnected: caught ConnectionResetError: [Errno 104] Connection reset by peer
+[SERVER] Player 1 marked TEMPORARILY_DISCONNECTED. Game state preserved in memory for 60s: round 4, kick 7, shooter P1, scores P1 3 - P2 2, 3 completed round(s) in history
+[SERVER] Notified Player 2 (OPPONENT_DISCONNECTED).
+[SERVER] Player 1 reconnected from 192.168.10.2:58950. Re-attached new socket to the active session.
+[SERVER] Sending STATE_RESUME to both players: round 4, kick 7, shooter P1, scores P1 3 - P2 2, 3 completed round(s) in history
+[SERVER] Player 1 connected from ('192.168.10.2', 58950)
+[SERVER] Kick 7: P1 shot RIGHT, P2 dove LEFT -> GOAL
+[SERVER] Kick 8: P2 shot CENTER, P1 dove LEFT -> GOAL
+[SERVER] Kick 9: P1 shot CENTER, P2 dove RIGHT -> GOAL
+[SERVER] Kick 10: P2 shot CENTER, P1 dove RIGHT -> GOAL
+[SERVER] Game over: P1 wins {1: 5, 2: 4}
+[SERVER] Player 1 disconnected: connection closed by peer (FIN, recv() returned 0 bytes)
+[SERVER] Player 2 disconnected: connection closed by peer (FIN, recv() returned 0 bytes)
+^C
+[SERVER] Shutting down."
+
+Client_1 Log:
+
+"LL-Client1:~/CS457-Project/src# python3 client.py -i server.lowther.edu -p 8080
+[CLIENT] Resolved server.lowther.edu -> 192.168.20.100
+[CLIENT] Connected to server.lowther.edu (192.168.20.100:8080)
+[CLIENT] Connected as Player 1. Waiting for Player 2...
+
+--- Round 1, Kick 1 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 1 - Opponent 0
+
+--- Round 1, Kick 2 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot LEFT, keeper dove LEFT -> SAVED!
+Score: You 1 - Opponent 0
+
+=== Round 1 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+Score: P1 1 - P2 0
+
+--- Round 2, Kick 3 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 2 - Opponent 0
+
+--- Round 2, Kick 4 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot LEFT, keeper dove LEFT -> SAVED!
+Score: You 2 - Opponent 0
+
+=== Round 2 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+Score: P1 2 - P2 0
+
+--- Round 3, Kick 5 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: R
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot RIGHT, keeper dove RIGHT -> SAVED!
+Score: You 2 - Opponent 0
+
+--- Round 3, Kick 6 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 2 - Opponent 1
+
+=== Round 3 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+Score: P1 2 - P2 1
+
+--- Round 4, Kick 7 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 3 - Opponent 1
+
+--- Round 4, Kick 8 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot RIGHT, keeper dove RIGHT -> SAVED!
+Score: You 3 - Opponent 1
+
+=== Round 4 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+    4  |  GOAL  |  miss
+Score: P1 3 - P2 1
+
+--- Round 5, Kick 9 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 4 - Opponent 1
+
+--- Round 5, Kick 10 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot LEFT, keeper dove RIGHT -> GOAL!
+Score: You 4 - Opponent 2
+
+=== Round 5 complete (SUDDEN DEATH) ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+    4  |  GOAL  |  miss
+    5  |  GOAL  |  GOAL
+Score: P1 4 - P2 2
+
+========================================
+GAME OVER - YOU WIN! (WIN)
+Score: You 4 - Opponent 2
+========================================
+LL-Client1:~/CS457-Project/src# python3 client.py -i server.lowther.edu -p 8080
+[CLIENT] Resolved server.lowther.edu -> 192.168.20.100
+[CLIENT] Connected to server.lowther.edu (192.168.20.100:8080)
+[CLIENT] Connected as Player 1. Waiting for Player 2...
+
+--- Round 1, Kick 1 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] You shot RIGHT, keeper dove LEFT -> GOAL!
+Score: You 1 - Opponent 0
+
+--- Round 1, Kick 2 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot CENTER, keeper dove CENTER -> SAVED!
+Score: You 1 - Opponent 0
+
+=== Round 1 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+Score: P1 1 - P2 0
+
+--- Round 2, Kick 3 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+
+[RESULT] You shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 2 - Opponent 0
+
+--- Round 2, Kick 4 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 2 - Opponent 1
+
+=== Round 2 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+Score: P1 2 - P2 1
+
+--- Round 3, Kick 5 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] You shot RIGHT, keeper dove CENTER -> GOAL!
+Score: You 3 - Opponent 1
+
+--- Round 3, Kick 6 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot LEFT, keeper dove RIGHT -> GOAL!
+Score: You 3 - Opponent 2
+
+=== Round 3 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+Score: P1 3 - P2 2
+
+--- Round 4, Kick 7 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: ^C
+[CLIENT] Connection dropped (Ctrl+C). Run client.py again to rejoin the match.
+LL-Client1:~/CS457-Project/src# python3 client.py -i server.lowther.edu -p 8080
+[CLIENT] Resolved server.lowther.edu -> 192.168.20.100
+[CLIENT] Connected to server.lowther.edu (192.168.20.100:8080)
+
+[CLIENT] STATE_RESUME received: You reconnected. Resuming match.
+Round 4, Kick 7: Player 1 shooting, Player 2 in goal.
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+Score: You 3 - Opponent 2
+
+--- Round 4, Kick 7 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: R
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot RIGHT, keeper dove LEFT -> GOAL!
+Score: You 4 - Opponent 2
+
+--- Round 4, Kick 8 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 4 - Opponent 3
+
+=== Round 4 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+    4  |  GOAL  |  GOAL
+Score: P1 4 - P2 3
+
+--- Round 5, Kick 9 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 5 - Opponent 3
+
+--- Round 5, Kick 10 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 5 - Opponent 4
+
+=== Round 5 complete (SUDDEN DEATH) ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+    4  |  GOAL  |  GOAL
+    5  |  GOAL  |  GOAL
+Score: P1 5 - P2 4
+
+========================================
+GAME OVER - YOU WIN! (WIN)
+Score: You 5 - Opponent 4
+========================================"
+
+Client_2 Log:
+
+"LL-Client2:~/CS457-Project/src# python3 client.py -i server.lowther.edu -p 8080
+[CLIENT] Resolved server.lowther.edu -> 192.168.20.100
+[CLIENT] Connected to server.lowther.edu (192.168.20.100:8080)
+[CLIENT] Connected as Player 2. Player 2 has joined, starting match!
+
+--- Round 1, Kick 1 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 0 - Opponent 1
+
+--- Round 1, Kick 2 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: L
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot LEFT, keeper dove LEFT -> SAVED!
+Score: You 0 - Opponent 1
+
+=== Round 1 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+Score: P1 1 - P2 0
+
+--- Round 2, Kick 3 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 0 - Opponent 2
+
+--- Round 2, Kick 4 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: L
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot LEFT, keeper dove LEFT -> SAVED!
+Score: You 0 - Opponent 2
+
+=== Round 2 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+Score: P1 2 - P2 0
+
+--- Round 3, Kick 5 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot RIGHT, keeper dove RIGHT -> SAVED!
+Score: You 0 - Opponent 2
+
+--- Round 3, Kick 6 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 1 - Opponent 2
+
+=== Round 3 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+Score: P1 2 - P2 1
+
+--- Round 4, Kick 7 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 1 - Opponent 3
+
+--- Round 4, Kick 8 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: R
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot RIGHT, keeper dove RIGHT -> SAVED!
+Score: You 1 - Opponent 3
+
+=== Round 4 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+    4  |  GOAL  |  miss
+Score: P1 3 - P2 1
+
+--- Round 5, Kick 9 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 1 - Opponent 4
+
+--- Round 5, Kick 10 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: L
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot LEFT, keeper dove RIGHT -> GOAL!
+Score: You 2 - Opponent 4
+
+=== Round 5 complete (SUDDEN DEATH) ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  miss
+    3  |  miss  |  GOAL
+    4  |  GOAL  |  miss
+    5  |  GOAL  |  GOAL
+Score: P1 4 - P2 2
+
+========================================
+GAME OVER - YOU LOSE. (WIN)
+Score: You 2 - Opponent 4
+========================================
+LL-Client2:~/CS457-Project/src# python3 client.py -i server.lowther.edu -p 8080
+[CLIENT] Resolved server.lowther.edu -> 192.168.20.100
+[CLIENT] Connected to server.lowther.edu (192.168.20.100:8080)
+[CLIENT] Connected as Player 2. Player 2 has joined, starting match!
+
+--- Round 1, Kick 1 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot RIGHT, keeper dove LEFT -> GOAL!
+Score: You 0 - Opponent 1
+
+--- Round 1, Kick 2 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+
+[RESULT] You shot CENTER, keeper dove CENTER -> SAVED!
+Score: You 0 - Opponent 1
+
+=== Round 1 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+Score: P1 1 - P2 0
+
+--- Round 2, Kick 3 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 0 - Opponent 2
+
+--- Round 2, Kick 4 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+
+[RESULT] You shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 1 - Opponent 2
+
+=== Round 2 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+Score: P1 2 - P2 1
+
+--- Round 3, Kick 5 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] Opponent shot RIGHT, keeper dove CENTER -> GOAL!
+Score: You 1 - Opponent 3
+
+--- Round 3, Kick 6 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] You shot LEFT, keeper dove RIGHT -> GOAL!
+Score: You 2 - Opponent 3
+
+=== Round 3 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+Score: P1 3 - P2 2
+
+--- Round 4, Kick 7 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: 
+[CLIENT] Opponent (Player 1) disconnected. Server is holding the match for 60s while they reconnect...
+
+[CLIENT] STATE_RESUME received: Player 1 reconnected. Resuming match.
+Round 4, Kick 7: Player 1 shooting, Player 2 in goal.
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+Score: You 2 - Opponent 3
+ 
+Invalid input. Please enter L, C, R (or LEFT/CENTER/RIGHT).
+Where do you dive? [L]eft / [C]enter / [R]ight: L
+
+[RESULT] Opponent shot RIGHT, keeper dove LEFT -> GOAL!
+Score: You 2 - Opponent 4
+
+--- Round 4, Kick 8 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove LEFT -> GOAL!
+Score: You 3 - Opponent 4
+
+=== Round 4 complete ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+    4  |  GOAL  |  GOAL
+Score: P1 4 - P2 3
+
+--- Round 5, Kick 9 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (KEEPER): choose where to dive to block.
+Where do you dive? [L]eft / [C]enter / [R]ight: R
+
+[RESULT] Opponent shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 3 - Opponent 5
+
+--- Round 5, Kick 10 ---
+        ______________________
+       |  LEFT | CENTER | RIGHT |
+       |_______|________|_______|
+YOUR TURN (SHOOTER): choose where to shoot.
+Where do you shoot? [L]eft / [C]enter / [R]ight: C
+[CLIENT] Choice locked in. Waiting for opponent...
+
+[RESULT] You shot CENTER, keeper dove RIGHT -> GOAL!
+Score: You 4 - Opponent 5
+
+=== Round 5 complete (SUDDEN DEATH) ===
+ Round |   P1   |   P2
+-------+--------+-------
+    1  |  GOAL  |  miss
+    2  |  GOAL  |  GOAL
+    3  |  GOAL  |  GOAL
+    4  |  GOAL  |  GOAL
+    5  |  GOAL  |  GOAL
+Score: P1 5 - P2 4
+
+========================================
+GAME OVER - YOU LOSE. (WIN)
+Score: You 4 - Opponent 5
+========================================"
